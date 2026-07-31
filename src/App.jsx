@@ -18,6 +18,9 @@ const EXERCISES = [
   { id: 'arm_raise', label: 'Arm raise' },
 ]
 
+// Points at your deployed backend. Falls back to localhost for local development.
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+
 // Reference guidance for correct starting/ending position per exercise.
 // Keeps things simple and text-based rather than needing real reference photos.
 const FORM_GUIDES = {
@@ -123,7 +126,7 @@ function App() {
   }, [result.feedback])
 
   const fetchFlaggedReps = () => {
-    fetch(`http://127.0.0.1:8000/flagged-reps/${SESSION_ID}`)
+    fetch(`${API_BASE_URL}/flagged-reps/${SESSION_ID}`)
       .then((res) => res.json())
       .then((data) => setFlaggedReps(data.slice(0, 6)))
       .catch((err) => console.error('Could not load flagged reps:', err))
@@ -150,7 +153,7 @@ function App() {
       formData.append('exercise', selectedExercise)
       formData.append('session_id', SESSION_ID)
 
-      fetch('http://127.0.0.1:8000/analyze-frame', { method: 'POST', body: formData })
+      fetch(`${API_BASE_URL}/analyze-frame`, { method: 'POST', body: formData })
         .then((res) => res.json())
         .then((data) => {
           if (data.feedback) {
@@ -170,7 +173,7 @@ function App() {
     const formData = new FormData()
     formData.append('session_id', SESSION_ID)
 
-    fetch('http://127.0.0.1:8000/reset-session', { method: 'POST', body: formData })
+    fetch(`${API_BASE_URL}/reset-session`, { method: 'POST', body: formData })
       .then(() => {
         setResult({ reps: 0, feedback: '', angle: 0, alert: false, keypoints: [] })
         setDisplayedReps(0)
