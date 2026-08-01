@@ -70,6 +70,7 @@ function App() {
   const [personDetected, setPersonDetected] = useState(true)
   const [repGoal, setRepGoal] = useState(DEFAULT_REP_GOAL)
   const [lightboxImage, setLightboxImage] = useState(null)
+  const [isRunning, setIsRunning] = useState(false)
 
   const SESSION_ID = 'react_session_1'
   const prevRepsRef = useRef(0)
@@ -85,9 +86,10 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (!isRunning) return
     const interval = setInterval(() => sendFrameToAPI(), 3500)
     return () => clearInterval(interval)
-  }, [selectedExercise])
+  }, [selectedExercise, isRunning])
 
   useEffect(() => {
     drawSkeleton(result.keypoints)
@@ -176,9 +178,14 @@ function App() {
     }, 'image/jpeg')
   }
 
+  const handleToggleRun = () => {
+    setIsRunning((prev) => !prev)
+  }
+
   const handleReset = () => {
     const formData = new FormData()
     formData.append('session_id', SESSION_ID)
+  
 
     fetch(`${API_BASE_URL}/reset-session`, { method: 'POST', body: formData })
       .then(() => {
@@ -332,6 +339,9 @@ function App() {
                   aria-label="Rep goal"
                 /> reps
             </span>
+            <button className="reset-btn" onClick={handleToggleRun} aria-label={isRunning ? 'Stop session' : 'Start session'}>
+              {isRunning ? 'Stop' : 'Start'}
+            </button>
             <button className="reset-btn" onClick={handleReset} aria-label="Reset reps">
               Reset
             </button>
