@@ -73,6 +73,7 @@ function App() {
 
   const SESSION_ID = 'react_session_1'
   const prevRepsRef = useRef(0)
+  const isSendingRef = useRef(false) // guards against overlapping analyze-frame requests
   const prevFeedbackRef = useRef('')
 
   useEffect(() => {
@@ -84,7 +85,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const interval = setInterval(() => sendFrameToAPI(), 700)
+    const interval = setInterval(() => sendFrameToAPI(), 3500)
     return () => clearInterval(interval)
   }, [selectedExercise])
 
@@ -137,6 +138,7 @@ function App() {
   }, [])
 
   const sendFrameToAPI = () => {
+    if (isSendingRef.current) return // skip if a previous request hasn't finished yet
     const video = videoRef.current
     const canvas = canvasRef.current
     if (!video || !canvas) return
@@ -153,6 +155,8 @@ function App() {
       formData.append('exercise', selectedExercise)
       formData.append('session_id', SESSION_ID)
 
+      isSendingRef.current = true
+
       fetch(`${API_BASE_URL}/analyze-frame`, { method: 'POST', body: formData })
         .then((res) => res.json())
         .then((data) => {
@@ -166,6 +170,9 @@ function App() {
           }))
         })
         .catch((err) => console.error('API request failed:', err))
+        .finally(() => {
+          isSendingRef.current = false
+        })
     }, 'image/jpeg')
   }
 
